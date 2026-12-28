@@ -570,11 +570,11 @@ class Style:
         color = self.color
         bgcolor = self.bgcolor
         if self.reverse:
-            # Unset colors inherit the theme. Resolve them before swapping so
-            # reverse uses the same defaults as unreversed text.
-            if color is None:
+            # Unset or explicit default colors inherit the theme. Resolve them
+            # before swapping so reverse uses the same defaults as unreversed text.
+            if color is None or color.is_default:
                 color = Color.from_triplet(theme.foreground_color)
-            if bgcolor is None:
+            if bgcolor is None or bgcolor.is_default:
                 bgcolor = Color.from_triplet(theme.background_color)
             color, bgcolor = bgcolor, color
         if self.dim:

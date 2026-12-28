@@ -142,10 +142,12 @@ def test_get_html_style():
 
 
 def test_get_html_style_reverse_resolves_theme_defaults() -> None:
-    """Reverse must resolve missing colors against the theme before swapping.
+    """Reverse must resolve missing or default colors against the theme before swapping.
 
     Regression test for https://github.com/Textualize/rich/issues/4283
     """
+    from rich.terminal_theme import MONOKAI
+
     html_style = Style.parse("reverse black").get_html_style()
     assert "color: #ffffff" in html_style
     assert "background-color: #000000" in html_style
@@ -153,6 +155,28 @@ def test_get_html_style_reverse_resolves_theme_defaults() -> None:
     reverse_only = Style.parse("reverse").get_html_style()
     assert "color: #ffffff" in reverse_only
     assert "background-color: #000000" in reverse_only
+
+    reverse_black_on_default = Style.parse("reverse black on default").get_html_style()
+    assert "color: #ffffff" in reverse_black_on_default
+    assert "background-color: #000000" in reverse_black_on_default
+
+    reverse_default_on_white = Style.parse("reverse default on white").get_html_style()
+    assert "color: #c0c0c0" in reverse_default_on_white
+    assert "background-color: #000000" in reverse_default_on_white
+
+    reverse_default_on_default = Style.parse(
+        "reverse default on default"
+    ).get_html_style()
+    assert "color: #ffffff" in reverse_default_on_default
+    assert "background-color: #000000" in reverse_default_on_default
+
+    reverse_on_white = Style.parse("reverse on white").get_html_style()
+    assert "color: #c0c0c0" in reverse_on_white
+    assert "background-color: #000000" in reverse_on_white
+
+    dark_reverse = Style.parse("reverse black on default").get_html_style(MONOKAI)
+    assert f"color: {MONOKAI.background_color.hex}" in dark_reverse
+    assert f"background-color: {MONOKAI.ansi_colors[0].hex}" in dark_reverse
 
     explicit = Style.parse("#ffffff on #000000").get_html_style()
     assert "color: #ffffff" in explicit
