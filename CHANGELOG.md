@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Resolve theme default colors before applying reverse in HTML export https://github.com/Textualize/rich/issues/4283
+
 ### Changed
 
 - Dropped support for Python 3.9

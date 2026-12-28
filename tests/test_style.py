@@ -141,6 +141,24 @@ def test_get_html_style():
     assert html_style == expected
 
 
+def test_get_html_style_reverse_resolves_theme_defaults() -> None:
+    """Reverse must resolve missing colors against the theme before swapping.
+
+    Regression test for https://github.com/Textualize/rich/issues/4283
+    """
+    html_style = Style.parse("reverse black").get_html_style()
+    assert "color: #ffffff" in html_style
+    assert "background-color: #000000" in html_style
+
+    reverse_only = Style.parse("reverse").get_html_style()
+    assert "color: #ffffff" in reverse_only
+    assert "background-color: #000000" in reverse_only
+
+    explicit = Style.parse("#ffffff on #000000").get_html_style()
+    assert "color: #ffffff" in explicit
+    assert "background-color: #000000" in explicit
+
+
 def test_chain():
     assert Style.chain(Style(color="red"), Style(bold=True)) == Style(
         color="red", bold=True
