@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Preserve exact 256-color palette matches when downgrading truecolor values https://github.com/Textualize/rich/issues/4288
+
 ### Changed
 
 - Dropped support for Python 3.9

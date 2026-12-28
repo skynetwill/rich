@@ -1,3 +1,4 @@
+from rich._palettes import EIGHT_BIT_PALETTE
 from rich.color import (
     blend_rgb,
     parse_rgb_hex,
@@ -175,6 +176,24 @@ def test_downgrade() -> None:
     assert Color.parse("#00ff00").downgrade(ColorSystem.STANDARD) == Color(
         "#00ff00", ColorType.STANDARD, 2, None
     )
+
+
+def test_downgrade_eight_bit_preserves_exact_palette_colors() -> None:
+    """Exact 256-color palette values should survive truecolor downgrade.
+
+    Regression test for https://github.com/Textualize/rich/issues/4288
+    """
+    gray = Color.parse("#5f5f5f").downgrade(ColorSystem.EIGHT_BIT)
+    assert gray.number == 59
+    assert gray.get_truecolor() == ColorTriplet(95, 95, 95)
+
+    for index in range(16, 256):
+        color = Color.from_rgb(*EIGHT_BIT_PALETTE[index])
+        downgraded = color.downgrade(ColorSystem.EIGHT_BIT)
+        assert downgraded.number == index, (
+            f"palette index {index} {tuple(EIGHT_BIT_PALETTE[index])} "
+            f"downgraded to {downgraded.number}"
+        )
 
 
 def test_parse_rgb_hex() -> None:

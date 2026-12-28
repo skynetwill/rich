@@ -17,6 +17,11 @@ if TYPE_CHECKING:  # pragma: no cover
 
 WINDOWS = sys.platform == "win32"
 
+# Indices 0-15 are theme-dependent; 16-255 are the fixed 256-color palette.
+_EIGHT_BIT_LOOKUP: dict[ColorTriplet, int] = {
+    EIGHT_BIT_PALETTE[index]: index for index in range(16, 256)
+}
+
 
 class ColorSystem(IntEnum):
     """One of the 3 color system supported by terminals."""
@@ -518,6 +523,9 @@ class Color(NamedTuple):
         # Convert to 8-bit color from truecolor color
         if system == ColorSystem.EIGHT_BIT and self.system == ColorSystem.TRUECOLOR:
             assert self.triplet is not None
+            exact_index = _EIGHT_BIT_LOOKUP.get(self.triplet)
+            if exact_index is not None:
+                return Color(self.name, ColorType.EIGHT_BIT, number=exact_index)
             _h, l, s = rgb_to_hls(*self.triplet.normalized)
             # If saturation is under 15% assume it is grayscale
             if s < 0.15:
