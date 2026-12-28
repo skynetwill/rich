@@ -344,6 +344,39 @@ def test_split_cells_single() -> None:
         assert cell_len(right.text) == test.cell_length - position
 
 
+def test_split_cells_does_not_cut_inside_grapheme() -> None:
+    """split_cells must keep multi-codepoint graphemes intact.
+
+    Regression test for https://github.com/Textualize/rich/issues/4289
+    """
+    heart = Segment("A\N{HEAVY BLACK HEART}\N{VARIATION SELECTOR-16}B")
+    assert heart.cell_length == 4
+    left, right = heart.split_cells(2)
+    assert (left.cell_length, right.cell_length) == (2, 2)
+    assert (left.text, right.text) == ("A ", " B")
+
+    keyboard = Segment("A\N{KEYBOARD}\N{VARIATION SELECTOR-16}B")
+    left, right = keyboard.split_cells(2)
+    assert (left.cell_length, right.cell_length) == (2, 2)
+    assert left.cell_length + right.cell_length == keyboard.cell_length
+
+
+def test_divide_grapheme_returns_part_for_each_cut() -> None:
+    """Segment.divide should yield one part per cut even around VS16 graphemes.
+
+    Regression test for https://github.com/Textualize/rich/issues/4289
+    """
+    segment = Segment("A\N{KEYBOARD}\N{VARIATION SELECTOR-16}B")
+    parts = list(Segment.divide([segment], [1, 2, 3, 4]))
+    assert len(parts) == 4
+    assert [cell_len("".join(piece.text for piece in part)) for part in parts] == [
+        1,
+        1,
+        1,
+        1,
+    ]
+
+
 def test_segment_lines_renderable():
     lines = [[Segment("hello"), Segment(" "), Segment("world")], [Segment("foo")]]
     segment_lines = SegmentLines(lines)

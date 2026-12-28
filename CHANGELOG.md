@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Keep multi-codepoint graphemes intact in `Segment.split_cells` and `Segment.divide` https://github.com/Textualize/rich/issues/4289
+
 ### Changed
 
 - Dropped support for Python 3.9
