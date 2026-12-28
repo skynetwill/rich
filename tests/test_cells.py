@@ -219,6 +219,31 @@ def test_is_single_cell_widths() -> None:
             [(0, 2, 0)],
             0,
         ),  # VS16 after ZWJ (zero-width, doesn't set last_measured_character) should have zero width
+        (
+            "\U0001f1e6\U0001f1fa",
+            [(0, 2, 2)],
+            2,
+        ),  # Regional indicator pair (flag) is one grapheme
+        (
+            "\U0001f1e6",
+            [(0, 1, 1)],
+            1,
+        ),  # Unpaired regional indicator stays alone
+        (
+            "\U0001f1e6\U0001f1fa\U0001f1e8",
+            [(0, 2, 2), (2, 3, 1)],
+            3,
+        ),  # Pair regional indicators from the start of a run
+        (
+            "\U0001f1e6\U0001f1fa\U0001f1e8\U0001f1f3",
+            [(0, 2, 2), (2, 4, 2)],
+            4,
+        ),  # Two flags in a row
+        (
+            "a\U0001f1e6\U0001f1fab",
+            [(0, 1, 1), (1, 3, 2), (3, 4, 1)],
+            4,
+        ),
     ],
 )
 def test_split_graphemes(

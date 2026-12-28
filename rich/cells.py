@@ -10,6 +10,17 @@ CellSpan = tuple[int, int, int]
 
 _span_get_cell_len = itemgetter(2)
 
+# Regional Indicator Symbols (U+1F1E6–U+1F1FF). Unicode GB12/GB13 pair them into flags.
+_REGIONAL_INDICATOR_START = 0x1F1E6
+_REGIONAL_INDICATOR_END = 0x1F1FF
+
+
+def _is_regional_indicator(character: str) -> bool:
+    """Return True if *character* is a regional indicator symbol."""
+    codepoint = ord(character)
+    return _REGIONAL_INDICATOR_START <= codepoint <= _REGIONAL_INDICATOR_END
+
+
 # Ranges of unicode ordinals that produce a 1-cell wide character
 # This is non-exhaustive, but covers most common Western characters
 _SINGLE_CELL_UNICODE_RANGES: list[tuple[int, int]] = [
@@ -214,6 +225,17 @@ def split_graphemes(
                     start, _end, cell_length = spans[-1]
                     spans[-1] = (start, index, cell_length)
             continue
+
+        if spans and _is_regional_indicator(character):
+            start, end, cell_length = spans[-1]
+            previous = text[start:end]
+            # Pair with a preceding unpaired regional indicator (GB12 / GB13).
+            if len(previous) == 1 and _is_regional_indicator(previous):
+                character_width = get_character_cell_size(character, unicode_version)
+                last_measured_character = character
+                spans[-1] = (start, index := index + 1, cell_length + character_width)
+                total_width += character_width
+                continue
 
         if character_width := get_character_cell_size(character, unicode_version):
             last_measured_character = character

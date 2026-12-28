@@ -912,6 +912,16 @@ def test_truncate_ellipsis(input, count, expected):
     assert text.plain == expected
 
 
+def test_truncate_does_not_split_flag_grapheme() -> None:
+    """Cropping must not leave a lone regional indicator from a flag.
+
+    Regression test for https://github.com/Textualize/rich/issues/4284
+    """
+    text = Text("abc\U0001f1e6\U0001f1fad")
+    text.truncate(5, overflow="ellipsis")
+    assert text.plain == "abc …"
+
+
 @pytest.mark.parametrize(
     "input, count, expected",
     [

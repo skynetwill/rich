@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Treat regional indicator pairs as a single grapheme so cropping does not split flags https://github.com/Textualize/rich/issues/4284
+
 ### Changed
 
 - Dropped support for Python 3.9
